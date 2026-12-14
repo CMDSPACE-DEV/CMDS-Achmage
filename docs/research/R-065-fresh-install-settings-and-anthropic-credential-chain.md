@@ -180,3 +180,4 @@ and restores the environment afterwards.
 ## Change Log
 
 - 2026-11-21: Initial report.
+- 2026-12-14: [R-070](R-070-settings-load-protection.md) supersedes the treatment of invalid roots as fresh installs and stops startup instead of saving defaults on a migration exception. No backup file is created.

@@ -8,7 +8,7 @@ import { API_IMAGE_MODEL_CATALOG } from '../../core/image/image-model-catalog'
 import { DEFAULT_IMAGE_PROMPT_TEMPLATES } from '../../core/image/image-prompt-templates'
 import { DEFAULT_RESEARCH_SOURCES } from '../../types/research.types'
 
-import { SETTINGS_SCHEMA_VERSION } from './migrations'
+import { SETTINGS_SCHEMA_VERSION, SETTING_MIGRATIONS } from './migrations'
 import { smartComposerSettingsSchema } from './setting.types'
 import { parseSmartComposerSettings } from './settings'
 
@@ -263,4 +263,39 @@ describe('parseSmartComposerSettings', () => {
       ),
     ).toBe(false)
   })
+})
+
+describe('protecting stored settings', () => {
+  it('does not turn a migration exception into writable defaults', () => {
+    const migrate = jest
+      .spyOn(SETTING_MIGRATIONS[0], 'migrate')
+      .mockImplementationOnce(() => {
+        throw new Error('migration failed')
+      })
+    try {
+      expect(() => parseSmartComposerSettings({ version: 0 })).toThrow(
+        'migration failed',
+      )
+    } finally {
+      migrate.mockRestore()
+    }
+  })
+  it.each(
+    [
+      false,
+      'not an object',
+      [],
+      { version: SETTINGS_SCHEMA_VERSION + 1 },
+      { version: '1' },
+      { version: -1 },
+      { version: null },
+      { version: SETTINGS_SCHEMA_VERSION, providers: [{ type: 'unknown' }] },
+      { version: SETTINGS_SCHEMA_VERSION, chatModels: [null] },
+    ].map((input) => [input]),
+  )(
+    'rejects unsafe input %p rather than returning writable defaults',
+    (input) => {
+      expect(() => parseSmartComposerSettings(input)).toThrow()
+    },
+  )
 })

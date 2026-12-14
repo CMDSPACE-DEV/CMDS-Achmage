@@ -6,31 +6,27 @@ import {
   smartComposerSettingsSchema,
 } from './setting.types'
 
-/**
- * True when there is nothing to migrate. On a fresh install Obsidian's
- * `loadData()` resolves to `null` because `data.json` does not exist yet.
- */
-function isFreshInstall(data: unknown): boolean {
-  return (
-    data === null ||
-    typeof data !== 'object' ||
-    Array.isArray(data) ||
-    Object.keys(data).length === 0
-  )
-}
-
 function migrateSettings(data: unknown): Record<string, unknown> {
-  // Start a fresh install at the current schema and let the schema defaults
-  // fill it in. Running the v0 chain on `{}` reads fields that only pre-1.0
-  // settings had, and the resulting TypeError used to be logged on every
-  // first launch before falling back to the same defaults (R-065).
-  if (isFreshInstall(data)) {
+  if (data === null || data === undefined)
     return { version: SETTINGS_SCHEMA_VERSION }
+  if (typeof data !== 'object' || Array.isArray(data)) {
+    throw new Error('Invalid settings document')
   }
+  if (Object.keys(data).length === 0)
+    return { version: SETTINGS_SCHEMA_VERSION }
 
   let currentData = { ...(data as Record<string, unknown>) }
-  let currentVersion = (currentData.version as number) ?? 0
+  const version = currentData.version === undefined ? 0 : currentData.version
+  if (
+    typeof version !== 'number' ||
+    !Number.isInteger(version) ||
+    version < 0 ||
+    version > SETTINGS_SCHEMA_VERSION
+  ) {
+    throw new Error('Unsupported settings version')
+  }
 
+  let currentVersion = version
   for (const migration of SETTING_MIGRATIONS) {
     if (
       currentVersion >= migration.fromVersion &&
@@ -48,14 +44,18 @@ function migrateSettings(data: unknown): Record<string, unknown> {
 export function parseSmartComposerSettings(
   data: unknown,
 ): SmartComposerSettings {
-  try {
-    const migratedData = migrateSettings(data)
-    return smartComposerSettingsSchema.parse({
-      ...migratedData,
-      chatModels: mergeImageModelCatalog(migratedData.chatModels),
-    })
-  } catch (error) {
-    console.warn('Invalid settings provided, using defaults:', error)
-    return smartComposerSettingsSchema.parse({})
+  const migratedData = migrateSettings(data)
+  // An invalid entry would trigger .catch() on the entire list and discard
+  // unrelated custom models or credentials on the next save (R-070).
+  for (const key of ['providers', 'chatModels', 'embeddingModels'] as const) {
+    if (migratedData[key] !== undefined) {
+      smartComposerSettingsSchema.shape[key]
+        .removeCatch()
+        .parse(migratedData[key])
+    }
   }
+  return smartComposerSettingsSchema.parse({
+    ...migratedData,
+    chatModels: mergeImageModelCatalog(migratedData.chatModels),
+  })
 }

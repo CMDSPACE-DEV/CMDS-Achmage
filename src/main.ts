@@ -77,9 +77,9 @@ export default class SmartComposerPlugin extends Plugin {
 
   async onload() {
     markPerformance('smart-composer:onload:start')
-    bindNativeRuntimePathStore(this.app)
     this.unloading = false
     await this.loadSettings()
+    bindNativeRuntimePathStore(this.app)
     const taskManager = new BackgroundTaskManager(this.app)
     this.backgroundTaskManager = taskManager
     await taskManager.initialize()
@@ -413,7 +413,26 @@ export default class SmartComposerPlugin extends Plugin {
   }
 
   async loadSettings() {
-    const parsedSettings = parseSmartComposerSettings(await this.loadData())
+    let parsedSettings: SmartComposerSettings
+    try {
+      const data: unknown = await this.loadData()
+      // A file containing JSON null is not a fresh install.
+      if (
+        data == null &&
+        this.manifest.dir &&
+        (await this.app.vault.adapter.exists(`${this.manifest.dir}/data.json`))
+      ) {
+        throw new Error('Unreadable settings file')
+      }
+      parsedSettings = parseSmartComposerSettings(data)
+    } catch {
+      // Do not start services or migrate secrets against fallback defaults.
+      // Never expose the parser error: it can include user settings.
+      const message =
+        'CMDS Achmage could not read your settings. No changes were saved. Update the plugin or restore data.json from a backup, then enable the plugin again.'
+      new Notice(message, 15000)
+      throw new Error(message)
+    }
     const secretMigration = migrateLegacyMcpSecrets(
       parsedSettings,
       new McpSecretStore(this.app),
@@ -454,6 +473,8 @@ export default class SmartComposerPlugin extends Plugin {
   }
 
   async setSettings(newSettings: SmartComposerSettings) {
+    // Obsidian may retain the plugin instance after a rejected onload.
+    if (!this.settings) throw new Error('Settings have not been loaded')
     const validationResult = smartComposerSettingsSchema.safeParse(newSettings)
 
     if (!validationResult.success) {
