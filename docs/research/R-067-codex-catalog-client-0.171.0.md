@@ -56,3 +56,4 @@ No credentials, tokens, account identifiers, private vault text or screenshots w
 ## Change Log
 
 - 2026-11-21: Initial scoped implementation and regression evidence.
+- 2026-12-14: [R-071](R-071-codex-catalog-6-3.md) supersedes the 0.171.0 client version for newer catalog visibility. The preservation and repeated-sync requirements stand.

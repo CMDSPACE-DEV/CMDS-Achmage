@@ -37,10 +37,11 @@ function harness(initial: SmartComposerSettings) {
 }
 
 describe('syncOpenAIPlanModels', () => {
-  it('discovers version-gated GPT-6.2 models while preserving existing choices', async () => {
-    // openai/codex rust-v0.171.0 models.json, blob 56e0f43cb66259e3b8d5a59d8ff12f41e1c8be06.
+  it('discovers version-gated GPT-6.2 and 6.3 models while preserving existing choices', async () => {
+    // openai/codex rust-v0.177.4 models.json, blob 4a770ec93bc3850a64b7335cd47bcae47e129a5e.
     // Both GPT-6.2 models require client 0.166.0; Terra requires 0.153.0.
     const models = [
+      ['gpt-6.3-astra', '0.177.0'],
       ['gpt-6.2-sol', '0.166.0'],
       ['gpt-6.2-astra', '0.166.0'],
       ['gpt-6.1-terra', '0.153.0'],
@@ -83,6 +84,7 @@ describe('syncOpenAIPlanModels', () => {
     })
     if (result.status !== 'synced') throw new Error('Expected a synced catalog')
     expect(result.added.map((model) => model.model)).toEqual([
+      'gpt-6.3-astra',
       'gpt-6.2-sol',
       'gpt-6.2-astra',
     ])
