@@ -85,11 +85,14 @@ premature synthesis.
 | ID | Topic | Status | Planning use | Report |
 | --- | --- | --- | --- | --- |
 | R-057 | Inline static stylesheet loading and 1.3.1 review gate regression | **Partially verified; automated and live checks tracked in report** | **Mandatory for inline stylesheet loading** | [R-057 report](R-057-inline-style-review.md) |
+| R-063 | Codex catalog client version 0.162.1 → 0.164.0 (issue #44) and why the `ultra` effort stays deferred | **Partially verified; release and catalog sources verified, live ChatGPT-account `/models` call pending** | Optional; read with R-044 and R-045 for Plan model discovery | [R-063 report](R-063-codex-catalog-client-0.164.0.md) |
 | R-064 | Inline edit input floated by Obsidian's global `.prompt` rule after the 1.3.2 light-DOM move (issue #112); class renamed to `edit-instruction` with a guard test | **Partially verified; cause and fix verified in a live vault, default-theme and popout checks pending** | **Mandatory for inline edit class names and light-DOM styling**; read with R-057 | [R-064 report](R-064-inline-prompt-class-collision.md) |
 | R-065 | Console errors from PR #101 feedback: fresh-install settings ran the v0 migration chain on `{}` (`1_to_2` read missing Ollama blocks), and keyless Anthropic clients started the SDK credential chain whose `import('node:path')` the renderer blocks | **Partially verified; both causes reproduced (unit tests, live renderer probe), clean-vault run of the fixed build pending** | **Mandatory for settings loading/migrations and Anthropic API client construction** | [R-065 report](R-065-fresh-install-settings-and-anthropic-credential-chain.md) |
 | R-066 | Style Settings YAML manifest parsing | **Partially verified; automated checks and live refresh, cold start pending** | Mandatory for this scoped feature | [R-066 report](R-066-style-settings-yaml-manifest.md) |
 | R-069 | IME-safe inline actions and live reference search, extending R-064 | **Partially verified** | **Mandatory for inline keyboard handling** | [R-069 report](R-069-inline-ime-actions.md) |
 | R-070 | Settings load protection; narrows R-065 fresh-install handling for existing or malformed files | **Partially verified** | **Mandatory for settings loading and migrations** | [R-070 report](R-070-settings-load-protection.md) |
+
+| R-067 | Codex catalog client 0.171.0 and GPT-6.2 visibility | **Partially verified; automated checks, live app checks pending** | Mandatory for this scoped feature | [R-067 report](R-067-codex-catalog-client-0.171.0.md) |
 
 Do not create the final large-scale roadmap until the user explicitly asks for
 the synthesis. At that point:
