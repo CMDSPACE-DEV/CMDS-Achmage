@@ -94,6 +94,8 @@ premature synthesis.
 
 | R-067 | Codex catalog client 0.171.0 and GPT-6.2 visibility | **Partially verified; automated checks, live app checks pending** | Mandatory for this scoped feature | [R-067 report](R-067-codex-catalog-client-0.171.0.md) |
 
+| R-068 | Gemini Plan model catalog sync and Gemini 4 slugs | **Partially verified; automated checks, live app checks pending** | Mandatory for this scoped feature | [R-068 report](R-068-gemini-plan-model-catalog-sync.md) |
+
 Do not create the final large-scale roadmap until the user explicitly asks for
 the synthesis. At that point:
 
