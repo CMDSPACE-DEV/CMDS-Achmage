@@ -5,6 +5,7 @@ import type {
   NativeRuntimeSnapshot,
   NativeRuntimeStatus,
 } from './native/nativeRuntime.types'
+import { syncRuntimeModels } from './native/runtimeModelSync'
 
 const ready: NativeRuntimeSnapshot = {
   provider: 'gemini',
@@ -158,5 +159,20 @@ describe('Gemini Plan model sync', () => {
       }),
     ).rejects.toThrow('offline')
     expect(h.setSettings).not.toHaveBeenCalled()
+  })
+})
+
+describe('shared runtime model sync', () => {
+  it('does not recreate a removed built-in Fable alias when merging a Claude snapshot', () => {
+    const models = harness()
+      .current()
+      .chatModels.filter((model) => model.model !== 'fable')
+    expect(
+      syncRuntimeModels(models, {
+        ...ready,
+        provider: 'claude',
+        models: [{ id: 'fable', label: 'Fable' }],
+      }),
+    ).toBe(models)
   })
 })

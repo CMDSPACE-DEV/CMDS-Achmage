@@ -24,7 +24,7 @@ export function syncRuntimeModels(
     const stableAlias = runtimeModel.id.toLowerCase()
     if (
       providerType === 'anthropic-plan' &&
-      ['default', 'opus', 'sonnet', 'haiku'].includes(stableAlias)
+      ['default', 'opus', 'sonnet', 'haiku', 'fable'].includes(stableAlias)
     ) {
       continue
     }

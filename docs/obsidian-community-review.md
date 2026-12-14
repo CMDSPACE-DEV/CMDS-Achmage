@@ -122,6 +122,21 @@ Three branch roles (team PRs always target `main`; PRs stay open until they reac
 Prerequisites: git author is the org account (`gh auth switch` to `cmds-contact`;
 commits authored `CMDSPACE <cmdspace.contact@gmail.com>`).
 
+0. **Check what else is in flight.** Run the preflight before collecting PRs, and repeat it with the proposed tag before setting the version:
+   ```bash
+   npm run release:preflight
+   npm run release:preflight -- X.Y.Z
+   ```
+   It fails on open pull requests against `main`, remote branches with commits
+   `main` lacks, and research report IDs that two different files claim on any
+   branch. Keep team PRs open until step 7. Document included PRs and deliberate exclusions by passing
+   `--ack <PR number | branch | R-###>`. Put the decision in the release PR
+   description. (1.3.0 shipped while PR #41 was open and reused its research
+   IDs; this step exists because of that. See R-051.)
+   It also fails if the tag `X.Y.Z` already exists. The pre-rebrand Smart
+   Composer tags `1.4.0` and `2.0.0`–`2.6.6-test.3` are still in this
+   repository, so skip those numbers.
+
 1. **Collect PRs on an owner-test branch** from the latest `main`. Do not merge them
    into `main`:
    ```bash

@@ -19,7 +19,6 @@ import {
   ClaudeManagedSettingsInspector,
   ClaudePlanAuthPolicy,
   classifyAntigravityBlockingSignals,
-  classifyAntigravityQuotaProvenance,
   classifyAntigravityTextCatalog,
   prepareNativePlanEnvironment,
   verifyClaudePlanAuth,
@@ -349,43 +348,21 @@ async function diagnoseAntigravity(
     })
   }
 
-  let modelsResult = await runWithTimeout(runner, {
+  // `models --json` was removed in Antigravity 1.2 (R-050).
+  const modelsResult = await runWithTimeout(runner, {
     executable: executablePath,
-    args: ['models', '--json'],
+    args: ['models'],
     env: environment.env,
     signal,
   })
-  let hasJsonCatalog = modelsResult.exitCode === 0
-  let authDecision: RuntimeAuthDecision | undefined =
+  const authDecision: RuntimeAuthDecision | undefined =
     classifyAntigravityBlockingSignals(
       [modelsResult.stdout, modelsResult.stderr],
       environment,
     ) ??
-    (hasJsonCatalog
-      ? classifyAntigravityQuotaProvenance(modelsResult.stdout, environment)
+    (modelsResult.exitCode === 0
+      ? classifyAntigravityTextCatalog(modelsResult.stdout, environment)
       : undefined)
-  if (
-    (modelsResult.exitCode !== 0 &&
-      authDecision === undefined &&
-      !isLoginText(`${modelsResult.stderr}\n${modelsResult.stdout}`)) ||
-    authDecision?.status === 'quota-unverified'
-  ) {
-    modelsResult = await runWithTimeout(runner, {
-      executable: executablePath,
-      args: ['models'],
-      env: environment.env,
-      signal,
-    })
-    hasJsonCatalog = false
-    authDecision =
-      classifyAntigravityBlockingSignals(
-        [modelsResult.stdout, modelsResult.stderr],
-        environment,
-      ) ??
-      (modelsResult.exitCode === 0
-        ? classifyAntigravityTextCatalog(modelsResult.stdout, environment)
-        : undefined)
-  }
   if (modelsResult.exitCode !== 0) {
     if (authDecision) {
       const billingBlocked = authDecision.status === 'billing-blocked'
@@ -454,14 +431,14 @@ async function diagnoseAntigravity(
     })
   }
 
-  authDecision ??= hasJsonCatalog
-    ? classifyAntigravityQuotaProvenance(modelsResult.stdout, environment)
-    : classifyAntigravityTextCatalog(modelsResult.stdout, environment)
-  const billingBlocked = authDecision.status === 'billing-blocked'
-  const loginRequired = authDecision.status === 'login-required'
+  const decision =
+    authDecision ??
+    classifyAntigravityTextCatalog(modelsResult.stdout, environment)
+  const billingBlocked = decision.status === 'billing-blocked'
+  const loginRequired = decision.status === 'login-required'
   return settledSnapshot('gemini', {
     ...common,
-    status: authDecision.allowed
+    status: decision.allowed
       ? 'ready'
       : billingBlocked
         ? 'billing-blocked'
@@ -469,7 +446,7 @@ async function diagnoseAntigravity(
           ? 'login-required'
           : 'quota-unverified',
     installation: 'installed',
-    authentication: authDecision.allowed
+    authentication: decision.allowed
       ? 'subscription'
       : billingBlocked
         ? 'billing-blocked'
@@ -478,8 +455,8 @@ async function diagnoseAntigravity(
           : 'quota-unverified',
     catalog: models.length > 0 ? 'ready' : 'error',
     models,
-    authDecision,
-    ...(authDecision.allowed ? {} : { error: authDecision.reason }),
+    authDecision: decision,
+    ...(decision.allowed ? {} : { error: decision.reason }),
   })
 }
 
@@ -642,6 +619,11 @@ function selectedCandidate(discovery: RuntimeDiscovery) {
   )
 }
 
+/**
+ * Reads the Gemini models from an Antigravity catalog. Antigravity 1.2 prints
+ * `id<TAB>label`; older builds printed `label  id` or JSON. Its Claude and
+ * GPT-OSS models are not Gemini Plan models and are left out (R-050).
+ */
 export function parseAntigravityModels(output: string): NativeRuntimeModel[] {
   const parsed = parseJson(output)
   const fromJson = collectModelRecords(parsed)
@@ -719,6 +701,7 @@ function defaultModels(provider: NativeRuntimeProvider): NativeRuntimeModel[] {
         { id: 'opus', label: 'Claude Opus (latest)' },
         { id: 'sonnet', label: 'Claude Sonnet (latest)' },
         { id: 'haiku', label: 'Claude Haiku (latest)' },
+        { id: 'fable', label: 'Claude Fable (latest)' },
       ]
     : []
 }
