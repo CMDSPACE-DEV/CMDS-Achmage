@@ -10,6 +10,15 @@ jest.mock('langchain/text_splitter', () => ({
   RecursiveCharacterTextSplitter: jest.fn(),
 }))
 
+jest.mock('obsidian', () => ({
+  ...jest.requireActual<typeof import('obsidian')>('obsidian'),
+  setIcon: jest.fn(),
+}))
+jest.mock('../../utils/fuzzy-search', () => ({
+  fuzzySearch: (app: App, query: string) =>
+    query === '한' ? [{ type: 'file', file: { path: '한국.md' } }] : [],
+}))
+
 type Session = ConstructorParameters<typeof InlineEditWidget>[0]
 
 function session(overrides: Partial<Session> = {}): Session {
@@ -40,6 +49,19 @@ function session(overrides: Partial<Session> = {}): Session {
     renderMarkdown: jest.fn().mockResolvedValue(undefined),
     ...overrides,
   }
+}
+
+function promptSession(status: 'prompt' | 'clarification' = 'prompt') {
+  return session({
+    status,
+    app: { vault: { getFileByPath: jest.fn() } } as unknown as App,
+    getDraft: jest.fn().mockReturnValue({
+      prompt: '요약',
+      mode: 'auto',
+      references: [],
+      referenceScope: 'auto',
+    }),
+  })
 }
 
 function mount(doc: Document, state: Session) {
@@ -133,5 +155,80 @@ describe('inline edit stylesheet integration', () => {
     await Promise.resolve()
     expect(host.dataset.skin).toBe('cmds-dark')
     expect(initial).toBeDefined()
+  })
+})
+
+describe('inline composition', () => {
+  afterEach(() => {
+    jest.useRealTimers()
+    document.body.replaceChildren()
+  })
+
+  it.each(['prompt', 'clarification'] as const)(
+    'leaves composition keys to the IME in %s',
+    (status) => {
+      const state = promptSession(status)
+      const { widget, host } = mount(document, state)
+      const input = host.querySelector('textarea')
+      if (!input) throw new Error('Missing instruction input')
+      input.value = '요약해'
+      for (const key of ['Enter', 'Escape']) {
+        for (const flags of [{ isComposing: true }, { keyCode: 229 }]) {
+          const event = new KeyboardEvent('keydown', {
+            key,
+            ...flags,
+            bubbles: true,
+            cancelable: true,
+          })
+          input.dispatchEvent(event)
+          expect(event.defaultPrevented).toBe(false)
+        }
+      }
+      input.dispatchEvent(new CompositionEvent('compositionstart'))
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))
+      input.dispatchEvent(new CompositionEvent('compositionend'))
+      input.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', shiftKey: true }),
+      )
+      expect(state.submit).not.toHaveBeenCalled()
+      expect(state.close).not.toHaveBeenCalled()
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))
+      expect(state.submit).toHaveBeenCalledTimes(1)
+      widget.destroy()
+    },
+  )
+
+  it('shows a live mention but only commits it after composition', () => {
+    jest.useFakeTimers()
+    const state = promptSession()
+    const { widget, host } = mount(document, state)
+    const input = host.querySelector('textarea')
+    if (!input) throw new Error('Missing instruction input')
+    input.dispatchEvent(new CompositionEvent('compositionstart'))
+    input.value = '@한'
+    input.dispatchEvent(new InputEvent('input', { isComposing: true }))
+    jest.advanceTimersByTime(100)
+    expect(host.querySelector('.reference-option')?.textContent).toContain(
+      '한국.md',
+    )
+    expect(state.updateDraft).toHaveBeenCalledWith(
+      expect.objectContaining({ prompt: '@한' }),
+    )
+    host.querySelector<HTMLButtonElement>('.reference-option')?.click()
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }))
+    input.dispatchEvent(new CompositionEvent('compositionend'))
+    input.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', keyCode: 229 }),
+    )
+    expect(input.value).toBe('@한')
+    expect(state.submit).not.toHaveBeenCalled()
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))
+    expect(input.value).toBe('')
+    expect(host.querySelectorAll('.reference-chip')).toHaveLength(1)
+    input.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Backspace', keyCode: 229 }),
+    )
+    expect(host.querySelectorAll('.reference-chip')).toHaveLength(1)
+    widget.destroy()
   })
 })

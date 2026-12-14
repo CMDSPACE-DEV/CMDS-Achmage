@@ -194,6 +194,7 @@ const removeInlineSession = StateEffect.define<string>()
 const recordInlineInsertion = StateEffect.define<AcceptedInlineInsertion>()
 
 export class InlineEditWidget extends WidgetType {
+  private closePicker?: () => void
   private themeObserver: MutationObserver | null = null
 
   constructor(private readonly session: InlineSession) {
@@ -305,6 +306,15 @@ export class InlineEditWidget extends WidgetType {
       }
       promptSurface.append(promptReferenceEcho, input)
       refreshPromptReferenceEcho()
+      // The picker and the submit/close shortcuts must agree, even when
+      // Chromium drops isComposing on the final keydown (R-069).
+      let composing = false
+      input.addEventListener('compositionstart', () => {
+        composing = true
+      })
+      input.addEventListener('compositionend', () => {
+        composing = false
+      })
       const persistDraft = () => {
         if (this.session.status !== 'prompt') return
         this.session.updateDraft({
@@ -386,6 +396,7 @@ export class InlineEditWidget extends WidgetType {
           doc,
           input,
           region: referenceRegion,
+          isComposing: () => composing,
           initialReferences: selectedReferences,
           researchOptions: this.session.researchOptions,
           onChange: (references) => {
@@ -400,6 +411,7 @@ export class InlineEditWidget extends WidgetType {
             persistDraft()
           },
         })
+        this.closePicker = picker.close
       } else {
         referenceRegion.append(
           makeReadOnlyReferenceChips(doc, selectedReferences),
@@ -451,15 +463,12 @@ export class InlineEditWidget extends WidgetType {
       input.addEventListener('input', persistDraft)
       input.addEventListener('keydown', (event) => {
         event.stopPropagation()
+        if (composing || event.isComposing || event.keyCode === 229) return
         if (picker?.handleKeyDown(event)) return
         if (event.key === 'Escape') {
           event.preventDefault()
           this.session.close()
-        } else if (
-          event.key === 'Enter' &&
-          !event.shiftKey &&
-          !event.isComposing
-        ) {
+        } else if (event.key === 'Enter' && !event.shiftKey) {
           event.preventDefault()
           submit.click()
         }
@@ -907,6 +916,8 @@ export class InlineEditWidget extends WidgetType {
   }
 
   destroy(): void {
+    this.closePicker?.()
+    this.closePicker = undefined
     this.themeObserver?.disconnect()
     this.themeObserver = null
   }

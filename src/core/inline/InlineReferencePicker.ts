@@ -40,6 +40,7 @@ export function mountInlineReferencePicker({
   doc,
   input,
   region,
+  isComposing,
   initialReferences,
   researchOptions = [],
   onChange,
@@ -48,6 +49,7 @@ export function mountInlineReferencePicker({
   doc: Document
   input: HTMLTextAreaElement
   region: HTMLElement
+  isComposing: () => boolean
   initialReferences: readonly InlineVaultReference[]
   researchOptions?: readonly InlineVaultReference[]
   onChange: (references: InlineVaultReference[]) => void
@@ -56,7 +58,12 @@ export function mountInlineReferencePicker({
   let results: InlineVaultReference[] = []
   let selectedIndex = 0
   let menuOpen = false
-  let composing = false
+  let pendingSearch: number | undefined
+  const cancelSearch = () => {
+    if (pendingSearch !== undefined)
+      doc.defaultView?.clearTimeout(pendingSearch)
+    pendingSearch = undefined
+  }
 
   const chips = doc.win.createDiv()
   chips.className = 'reference-chips'
@@ -107,6 +114,7 @@ export function mountInlineReferencePicker({
   }
 
   const close = () => {
+    cancelSearch()
     menuOpen = false
     results = []
     selectedIndex = 0
@@ -117,6 +125,7 @@ export function mountInlineReferencePicker({
   }
 
   const select = (reference: InlineVaultReference) => {
+    if (isComposing()) return
     if (!references.some((item) => keyFor(item) === keyFor(reference))) {
       references = [...references, reference]
       renderChips()
@@ -174,7 +183,7 @@ export function mountInlineReferencePicker({
   }
 
   const updateResults = () => {
-    if (composing) return
+    cancelSearch()
     const trigger = findMentionTrigger(input.value, input.selectionStart)
     if (!trigger) {
       close()
@@ -222,16 +231,13 @@ export function mountInlineReferencePicker({
   input.setAttribute('aria-controls', list.id)
   input.setAttribute('aria-autocomplete', 'list')
   input.setAttribute('aria-expanded', 'false')
-  input.addEventListener('input', updateResults)
+  input.addEventListener('input', () => {
+    if (!isComposing() || !doc.defaultView) return updateResults()
+    cancelSearch()
+    pendingSearch = doc.defaultView.setTimeout(updateResults, 60)
+  })
   input.addEventListener('click', updateResults)
-  input.addEventListener('compositionstart', () => {
-    composing = true
-    close()
-  })
-  input.addEventListener('compositionend', () => {
-    composing = false
-    updateResults()
-  })
+  input.addEventListener('compositionend', updateResults)
 
   renderChips()
 
@@ -251,7 +257,7 @@ export function mountInlineReferencePicker({
         event.preventDefault()
         return true
       }
-      if (!menuOpen || event.isComposing || composing) return false
+      if (!menuOpen) return false
       if (event.key === 'ArrowDown') {
         selectedIndex = (selectedIndex + 1) % results.length
         renderList()

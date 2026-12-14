@@ -54,3 +54,4 @@ No credentials, tokens, account identifiers, private vault text or screenshots w
 ## Change Log
 
 - 2026-11-21: Initial scoped implementation and regression evidence.
+- 2026-12-14: In a disposable macOS vault all 11 items appeared after a CSS refresh and expanding Shape and density. The group was not consistently visible on first open after programmatic enablement; cold-start order remains to be checked.
