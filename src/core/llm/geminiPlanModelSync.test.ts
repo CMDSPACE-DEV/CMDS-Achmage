@@ -5,6 +5,7 @@ import type {
   NativeRuntimeSnapshot,
   NativeRuntimeStatus,
 } from './native/nativeRuntime.types'
+import { parseAntigravityModels } from './native/NativeRuntimeService'
 import { syncRuntimeModels } from './native/runtimeModelSync'
 
 const ready: NativeRuntimeSnapshot = {
@@ -37,6 +38,30 @@ function harness() {
 }
 
 describe('Gemini Plan model sync', () => {
+  it('discovers versionless Helium effort rows once, without adding the API name', async () => {
+    const h = harness()
+    const slugs = ['high', 'xhigh', 'medium', 'low'].map(
+      (level) => `gemini-helium-${level}`,
+    )
+    const models = parseAntigravityModels(
+      slugs.map((slug) => `${slug}\tGemini Helium (${slug})`).join('\n'),
+    )
+    const service = { diagnose: async () => ({ ...ready, models }) }
+    await syncGeminiPlanModels(h.access, service)
+    await syncGeminiPlanModels(h.access, service)
+    expect(
+      h
+        .current()
+        .chatModels.filter(
+          (m) =>
+            m.providerType === 'gemini-plan' &&
+            m.model.startsWith('gemini-helium'),
+        )
+        .map((m) => m.model),
+    ).toEqual(slugs)
+    expect(h.setSettings).toHaveBeenCalledTimes(1)
+  })
+
   it('does not launch diagnosis for an already cancelled startup sync', async () => {
     const h = harness()
     const controller = new AbortController()
@@ -74,7 +99,10 @@ describe('Gemini Plan model sync', () => {
       model: 'gemini-4-neon-xhigh',
       enable: false,
     }
-    h.current().chatModels.push(existing)
+    h.edit({
+      ...h.current(),
+      chatModels: [...h.current().chatModels, existing],
+    })
     const selected = h.current().chatModelId
     const service = { diagnose: jest.fn(async () => ready) }
 
@@ -112,7 +140,11 @@ describe('Gemini Plan model sync', () => {
     expect(
       h
         .current()
-        .chatModels.filter((model) => model.model.startsWith('gemini-4-')),
+        .chatModels.filter(
+          (model) =>
+            model.providerType === 'gemini-plan' &&
+            model.model.startsWith('gemini-4-'),
+        ),
     ).toHaveLength(2)
   })
 

@@ -21,7 +21,7 @@ export const DEFAULT_CHAT_MODEL_ID = 'claude-sonnet-5.5'
 export const DEFAULT_APPLY_MODEL_ID = 'gpt-4.1-mini'
 
 // Recommended model ids
-export const RECOMMENDED_MODELS_FOR_CHAT = ['claude-sonnet-5.5', 'gpt-6.1-sol']
+export const RECOMMENDED_MODELS_FOR_CHAT = ['claude-sonnet-5.5', 'gpt-6.2-sol']
 export const RECOMMENDED_MODELS_FOR_APPLY = ['gpt-4.1-mini']
 export const RECOMMENDED_MODELS_FOR_EMBEDDING = [
   'openai/text-embedding-3-small',
@@ -433,6 +433,12 @@ export const DEFAULT_CHAT_MODELS: readonly ChatModel[] = [
   {
     providerType: 'anthropic',
     providerId: PROVIDER_TYPES_INFO.anthropic.defaultProviderId,
+    id: 'claude-fable-5.2',
+    model: 'claude-fable-5-2',
+  },
+  {
+    providerType: 'anthropic',
+    providerId: PROVIDER_TYPES_INFO.anthropic.defaultProviderId,
     id: 'claude-opus-5.5',
     model: 'claude-opus-5-5',
     thinking: { enabled: true, budget_tokens: 8192, effort: 'high' },
@@ -474,6 +480,24 @@ export const DEFAULT_CHAT_MODELS: readonly ChatModel[] = [
   {
     providerType: 'openai',
     providerId: PROVIDER_TYPES_INFO.openai.defaultProviderId,
+    id: 'gpt-6.3-astra',
+    model: 'gpt-6.3-astra',
+  },
+  {
+    providerType: 'openai',
+    providerId: PROVIDER_TYPES_INFO.openai.defaultProviderId,
+    id: 'gpt-6.2-sol',
+    model: 'gpt-6.2-sol',
+  },
+  {
+    providerType: 'openai',
+    providerId: PROVIDER_TYPES_INFO.openai.defaultProviderId,
+    id: 'gpt-6.1-terra',
+    model: 'gpt-6.1-terra',
+  },
+  {
+    providerType: 'openai',
+    providerId: PROVIDER_TYPES_INFO.openai.defaultProviderId,
     id: 'gpt-6.1-sol',
     model: 'gpt-6.1-sol',
   },
@@ -506,6 +530,24 @@ export const DEFAULT_CHAT_MODELS: readonly ChatModel[] = [
     providerId: PROVIDER_TYPES_INFO.openai.defaultProviderId,
     id: 'gpt-4.1-mini',
     model: 'gpt-4.1-mini',
+  },
+  {
+    providerType: 'gemini',
+    providerId: PROVIDER_TYPES_INFO.gemini.defaultProviderId,
+    id: 'gemini-helium',
+    model: 'gemini-helium',
+  },
+  {
+    providerType: 'gemini',
+    providerId: PROVIDER_TYPES_INFO.gemini.defaultProviderId,
+    id: 'gemini-4-neon',
+    model: 'gemini-4-neon',
+  },
+  {
+    providerType: 'gemini',
+    providerId: PROVIDER_TYPES_INFO.gemini.defaultProviderId,
+    id: 'gemini-4-carbon',
+    model: 'gemini-4-carbon',
   },
   {
     providerType: 'gemini',
@@ -612,6 +654,9 @@ type ModelPricing = {
 }
 
 export const OPENAI_PRICES: Record<string, ModelPricing> = {
+  'gpt-6.3-astra': { input: 8, output: 40 },
+  'gpt-6.2-sol': { input: 2, output: 10 },
+  'gpt-6.1-terra': { input: 1, output: 5 },
   // Per-MTok list prices from the OpenAI models page (R-044, R-050).
   'gpt-6-astra': { input: 10, output: 50 },
   'gpt-6.1-sol': { input: 2, output: 10 },
@@ -639,6 +684,7 @@ export const OPENAI_PRICES: Record<string, ModelPricing> = {
 }
 
 export const ANTHROPIC_PRICES: Record<string, ModelPricing> = {
+  'claude-fable-5-2': { input: 8, output: 40 },
   // Per-MTok list prices from the Claude models overview (R-044, R-050).
   'claude-fable-5-1': { input: 10, output: 50 },
   'claude-opus-5-5': { input: 4, output: 20 },
@@ -662,6 +708,9 @@ export const ANTHROPIC_PRICES: Record<string, ModelPricing> = {
 
 // Prompts up to 200k tokens; Gemini 3.x Flash rises on 2027-01-01.
 export const GEMINI_PRICES: Record<string, ModelPricing> = {
+  'gemini-helium': { input: 1.5, output: 7.5 },
+  'gemini-4-neon': { input: 3, output: 15 },
+  'gemini-4-carbon': { input: 4, output: 20 },
   'gemini-3.8-flash': { input: 0.75, output: 3.75 },
   'gemini-3.7-flash': { input: 0.75, output: 3.75 },
   'gemini-3.6-flash': { input: 0.75, output: 3.75 },

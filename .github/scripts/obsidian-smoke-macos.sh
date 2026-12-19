@@ -217,12 +217,36 @@ if grep -Fq 'Error:' <<< "${baseline_errors}"; then
 fi
 printf '%s\n' "${baseline_errors}" > "${artifact_dir}/javascript-errors-baseline.txt"
 run_cli plugin:enable id=cmds-achmage filter=community
+# Keep the fresh-install check, then exercise an actual 1.3.2 catalog upgrade
+# on the disposable runner. Do not use a developer vault or account data.
+wait_for_true 'Boolean(app.plugins.getPlugin("cmds-achmage")?.settings)' 'fresh settings'
+run_cli plugin:disable id=cmds-achmage filter=community
+wait_for_true '!app.plugins.getPlugin("cmds-achmage")' 'plugin disabled before upgrade'
+cat > "${plugin_path}/data.json" <<'JSON'
+{
+  "version": 32,
+  "chatModelId": "fixture-selected",
+  "inlineEdit": {"modelId": "fixture-selected", "contextCharacters": 4000},
+  "chatModels": [
+    {"providerType":"openai-plan", "providerId":"openai-plan", "id":"fixture-selected", "model":"gpt-5.6-sol"},
+    {"providerType":"gemini", "providerId":"gemini", "id":"fixture-disabled", "model":"gemini-helium", "enable":false}
+  ]
+}
+JSON
+run_cli plugin:enable id=cmds-achmage filter=community
+check_catalog_upgrade() {
+  wait_for_true \
+    '(() => { const s = app.plugins.getPlugin("cmds-achmage")?.settings; return s?.version >= 34 && s.chatModelId === "fixture-selected" && s.inlineEdit.modelId === s.chatModelId && s.chatModels.some(m => m.id === "fixture-disabled" && m.model === "gemini-helium" && m.enable === false) && ["gemini-helium", "claude-fable-5-2", "gpt-6.3-astra"].every(id => s.chatModels.filter(m => m.model === id && !m.providerType.endsWith("-plan")).length === 1); })()' \
+    'catalog upgrade with preserved selection and disabled model'
+}
+check_catalog_upgrade
 eval_obsidian 'globalThis.__smtcmpPreviousPlugin = app.plugins.getPlugin("cmds-achmage"); true' \
   | is_true_output
 run_cli plugin:reload id=cmds-achmage
 wait_for_true \
   'Boolean(app.plugins.getPlugin("cmds-achmage")) && app.plugins.getPlugin("cmds-achmage") !== globalThis.__smtcmpPreviousPlugin' \
   'the reloaded Smart Composer plugin instance'
+check_catalog_upgrade
 
 wait_for_true \
   'app.vault?.getConfig("settingsPopoutWindow") === false' \

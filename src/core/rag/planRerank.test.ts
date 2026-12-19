@@ -1,6 +1,7 @@
 import { App, TFile } from 'obsidian'
 
 import { DEFAULT_IMAGE_PROMPT_TEMPLATES } from '../../core/image/image-prompt-templates'
+import { SETTINGS_SCHEMA_VERSION } from '../../settings/schema/migrations'
 import { DEFAULT_RESEARCH_SOURCES } from '../../types/research.types'
 import { getChatModelClient } from '../llm/manager'
 
@@ -87,7 +88,7 @@ describe('processQueryWithPlanRerank', () => {
     const { results, retrievalMetadata } = await processQueryWithPlanRerank({
       app,
       settings: {
-        version: 33,
+        version: SETTINGS_SCHEMA_VERSION,
         providers: [],
         chatModels: [],
         embeddingModels: [],
@@ -234,7 +235,7 @@ describe('processQueryWithPlanRerank', () => {
     const result = await processQueryWithPlanRerank({
       app,
       settings: {
-        version: 33,
+        version: SETTINGS_SCHEMA_VERSION,
         providers: [],
         chatModels: [],
         embeddingModels: [],

@@ -7,6 +7,7 @@ import { AnthropicProvider } from '../../core/llm/anthropic'
 import { processQueryWithExhaustiveFolderRead } from '../../core/rag/exhaustiveFolderRead'
 import { processQueryWithPlanRerank } from '../../core/rag/planRerank'
 import { RAGEngine } from '../../core/rag/ragEngine'
+import { SETTINGS_SCHEMA_VERSION } from '../../settings/schema/migrations'
 import { SmartComposerSettings } from '../../settings/schema/setting.types'
 import { ChatMessage, ChatUserMessage } from '../../types/chat'
 import { DEFAULT_RESEARCH_SOURCES } from '../../types/research.types'
@@ -96,7 +97,7 @@ function createSettings(
   overrides: Partial<SmartComposerSettings> = {},
 ): SmartComposerSettings {
   return {
-    version: 33,
+    version: SETTINGS_SCHEMA_VERSION,
     providers: [...DEFAULT_PROVIDERS],
     chatModels: [...DEFAULT_CHAT_MODELS],
     embeddingModels: [
