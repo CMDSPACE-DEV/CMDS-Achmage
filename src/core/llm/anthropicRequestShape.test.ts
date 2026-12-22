@@ -43,11 +43,18 @@ describe('Anthropic reasoning parameters', () => {
     ).toEqual({ effort: 'high' })
   })
 
-  it('lowers effort instead of disabling thinking on the 5.5 models', () => {
-    for (const model of ['claude-opus-5-5', 'claude-sonnet-5-5']) {
+  it('lowers effort instead of disabling thinking on the 5.5 and 5.6 models', () => {
+    for (const model of [
+      'claude-opus-5-5',
+      'claude-sonnet-5-5',
+      'claude-opus-5-6',
+      'claude-sonnet-5-6',
+    ]) {
       expect(
         buildAnthropicReasoningParams({
           model,
+          temperature: 0.2,
+          topP: 0.8,
           thinking: { enabled: false, budget_tokens: 8192 },
         }),
       ).toEqual({ output_config: { effort: 'low' }, max_tokens: 16_000 })

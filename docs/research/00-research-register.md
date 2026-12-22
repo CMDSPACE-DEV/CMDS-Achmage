@@ -103,6 +103,7 @@ premature synthesis.
 | R-070 | Settings load protection; narrows R-065 fresh-install handling for existing or malformed files | **Partially verified** | **Mandatory for settings loading and migrations** | [R-070 report](R-070-settings-load-protection.md) |
 | R-071 | GPT-6.3 Astra catalog minimum; supersedes R-067's client version | **Partially verified** | **Mandatory for Codex catalog client updates** | [R-071 report](R-071-codex-catalog-6-3.md) |
 | R-072 | December chat API defaults, schema 34 and Codex catalog client; supersedes R-071 version only | **Partially verified** | **Mandatory for this catalog refresh** | [R-072 report](R-072-december-chat-catalog.md) |
+| R-073 | Claude 5.6 API defaults, reasoning settings and schema 35; depends on R-072 | **Partially verified** | **Mandatory for this refresh** | [R-073 report](R-073-claude-56-api.md) |
 
 Do not create the final large-scale roadmap until the user explicitly asks for
 the synthesis. At that point:

@@ -28,10 +28,9 @@ export function rejectsAnthropicSampling(model: string): boolean {
   return /^claude-(?:opus-(?:4-[7-9]|5)|sonnet-5|fable|mythos)/i.test(model)
 }
 
-// Opus 5.5 cannot turn thinking off and Sonnet 5.5 rejects `disabled`; the
-// lowest effort is the closest setting.
+// Neither family accepts disabled on 5.5 or 5.6. Use the lowest effort.
 function cannotDisableThinking(model: string): boolean {
-  return /^claude-(?:opus|sonnet)-5-5/i.test(model)
+  return /^claude-(?:opus|sonnet)-5-[56](?:$|-)/i.test(model)
 }
 
 // Opus 5 and Sonnet 5 think unless thinking is explicitly disabled.

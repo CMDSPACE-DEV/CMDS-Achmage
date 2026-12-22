@@ -439,6 +439,18 @@ export const DEFAULT_CHAT_MODELS: readonly ChatModel[] = [
   {
     providerType: 'anthropic',
     providerId: PROVIDER_TYPES_INFO.anthropic.defaultProviderId,
+    id: 'claude-opus-5.6',
+    model: 'claude-opus-5-6',
+  },
+  {
+    providerType: 'anthropic',
+    providerId: PROVIDER_TYPES_INFO.anthropic.defaultProviderId,
+    id: 'claude-sonnet-5.6',
+    model: 'claude-sonnet-5-6',
+  },
+  {
+    providerType: 'anthropic',
+    providerId: PROVIDER_TYPES_INFO.anthropic.defaultProviderId,
     id: 'claude-opus-5.5',
     model: 'claude-opus-5-5',
     thinking: { enabled: true, budget_tokens: 8192, effort: 'high' },
@@ -687,6 +699,8 @@ export const ANTHROPIC_PRICES: Record<string, ModelPricing> = {
   'claude-fable-5-2': { input: 8, output: 40 },
   // Per-MTok list prices from the Claude models overview (R-044, R-050).
   'claude-fable-5-1': { input: 10, output: 50 },
+  'claude-opus-5-6': { input: 4, output: 20 },
+  'claude-sonnet-5-6': { input: 2, output: 10 },
   'claude-opus-5-5': { input: 4, output: 20 },
   'claude-sonnet-5-5': { input: 2, output: 10 },
   // Prompts up to 100k tokens; longer prompts bill $0.50 / $2.50 (2026-10-12).

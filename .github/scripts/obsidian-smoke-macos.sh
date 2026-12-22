@@ -236,7 +236,7 @@ JSON
 run_cli plugin:enable id=cmds-achmage filter=community
 check_catalog_upgrade() {
   wait_for_true \
-    '(() => { const s = app.plugins.getPlugin("cmds-achmage")?.settings; return s?.version >= 34 && s.chatModelId === "fixture-selected" && s.inlineEdit.modelId === s.chatModelId && s.chatModels.some(m => m.id === "fixture-disabled" && m.model === "gemini-helium" && m.enable === false) && ["gemini-helium", "claude-fable-5-2", "gpt-6.3-astra"].every(id => s.chatModels.filter(m => m.model === id && !m.providerType.endsWith("-plan")).length === 1); })()' \
+    '(() => { const s = app.plugins.getPlugin("cmds-achmage")?.settings; return s?.version >= 35 && s.chatModelId === "fixture-selected" && s.inlineEdit.modelId === s.chatModelId && s.chatModels.some(m => m.id === "fixture-disabled" && m.model === "gemini-helium" && m.enable === false) && ["claude-opus-5-6", "claude-sonnet-5-6", "gemini-helium", "claude-fable-5-2", "gpt-6.3-astra"].every(id => s.chatModels.filter(m => m.model === id && !m.providerType.endsWith("-plan")).length === 1); })()' \
     'catalog upgrade with preserved selection and disabled model'
 }
 check_catalog_upgrade
