@@ -104,6 +104,7 @@ premature synthesis.
 | R-071 | GPT-6.3 Astra catalog minimum; supersedes R-067's client version | **Partially verified** | **Mandatory for Codex catalog client updates** | [R-071 report](R-071-codex-catalog-6-3.md) |
 | R-072 | December chat API defaults, schema 34 and Codex catalog client; supersedes R-071 version only | **Partially verified** | **Mandatory for this catalog refresh** | [R-072 report](R-072-december-chat-catalog.md) |
 | R-073 | Claude 5.6 API defaults, reasoning settings and schema 35; depends on R-072 | **Partially verified** | **Mandatory for this refresh** | [R-073 report](R-073-claude-56-api.md) |
+| R-074 | Gemini 3.x Flash prices after the 2026 promotion; why Grok 5 Beta is not a default; depends on R-073 | **Partially verified** | **Mandatory for this price change** | [R-074 report](R-074-gemini-flash-2027-prices.md) |
 
 Do not create the final large-scale roadmap until the user explicitly asks for
 the synthesis. At that point:
