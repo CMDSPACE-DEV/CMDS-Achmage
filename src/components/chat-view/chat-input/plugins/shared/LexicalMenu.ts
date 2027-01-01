@@ -77,7 +77,8 @@ export type MenuRenderFn<TOption extends MenuOption> = (
 ) => ReactPortal | React.JSX.Element | null
 
 const scrollIntoViewIfNeeded = (target: HTMLElement) => {
-  const typeaheadContainerNode = document.getElementById('typeahead-menu')
+  const typeaheadContainerNode =
+    target.ownerDocument.getElementById('typeahead-menu')
   if (!typeaheadContainerNode) {
     return
   }
@@ -165,7 +166,7 @@ export function getScrollParent(
   const excludeStaticParent = style.position === 'absolute'
   const overflowRegex = includeHidden ? /(auto|scroll|hidden)/ : /(auto|scroll)/
   if (style.position === 'fixed') {
-    return document.body
+    return element.ownerDocument.body
   }
   for (
     let parent: HTMLElement | null = element;
@@ -182,7 +183,7 @@ export function getScrollParent(
       return parent
     }
   }
-  return document.body
+  return element.ownerDocument.body
 }
 
 function isTriggerVisibleInNearestScrollContainer(
@@ -208,7 +209,7 @@ export function useDynamicPositioning(
       const rootScrollParent =
         rootElement != null
           ? getScrollParent(rootElement, false)
-          : document.body
+          : targetElement.ownerDocument.body
       let ticking = false
       let previousIsInView = isTriggerVisibleInNearestScrollContainer(
         targetElement,
@@ -235,7 +236,8 @@ export function useDynamicPositioning(
       }
       const resizeObserver = new ResizeObserver(onReposition)
       window.addEventListener('resize', onReposition)
-      document.addEventListener('scroll', handleScroll, {
+      const { ownerDocument } = targetElement
+      ownerDocument.addEventListener('scroll', handleScroll, {
         capture: true,
         passive: true,
       })
@@ -243,7 +245,7 @@ export function useDynamicPositioning(
       return () => {
         resizeObserver.unobserve(targetElement)
         window.removeEventListener('resize', onReposition)
-        document.removeEventListener('scroll', handleScroll, true)
+        ownerDocument.removeEventListener('scroll', handleScroll, true)
       }
     }
   }, [targetElement, editor, onVisibilityChange, onReposition, resolution])
@@ -538,10 +540,10 @@ export function useMenuAnchorRef(
         if (className != null) {
           containerDiv.className = className
         }
+        containerDiv.classList.add('smtcmp-typeahead-anchor')
         containerDiv.setAttribute('aria-label', 'Typeahead menu')
         containerDiv.setAttribute('id', 'typeahead-menu')
         containerDiv.setAttribute('role', 'listbox')
-        containerDiv.setCssStyles({ display: 'block', position: 'absolute' })
         parent.append(containerDiv)
       }
       anchorElementRef.current = containerDiv

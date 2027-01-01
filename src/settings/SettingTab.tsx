@@ -47,18 +47,13 @@ const SETTINGS_SEARCH_ALIASES = [
 
 export class SmartComposerSettingTab extends PluginSettingTab {
   plugin: SmartComposerPlugin
-  private renderer: SettingTabRenderer | null = null
-  private rendererInitPromise: Promise<SettingTabRenderer> | null = null
-  private displayGeneration = 0
-  private visible = false
 
   constructor(app: App, plugin: SmartComposerPlugin) {
     super(app, plugin)
     this.plugin = plugin
   }
 
-  // Obsidian 1.13+ renders this instead of display(): one row that hosts the
-  // existing React UI, so the tab looks the same and is found by search.
+  // One row that hosts the existing React UI, so that the tab is found by search.
   getSettingDefinitions(): SettingDefinitionItem[] {
     return [
       {
@@ -67,50 +62,6 @@ export class SmartComposerSettingTab extends PluginSettingTab {
         render: (setting) => this.mountDeclarative(setting.settingEl),
       },
     ]
-  }
-
-  // Fallback for Obsidian < 1.13, which ignores getSettingDefinitions().
-  display(): void {
-    this.visible = true
-    const generation = ++this.displayGeneration
-    this.containerEl.empty()
-    void this.getRenderer()
-      .then((renderer) => {
-        if (!this.visible || generation !== this.displayGeneration) return
-        renderer.render()
-      })
-      .catch((error) => {
-        console.error('Failed to render CMDS Achmage settings:', error)
-        if (!this.visible || generation !== this.displayGeneration) return
-        this.renderLoadFailure(error)
-      })
-  }
-
-  hide(): void {
-    this.visible = false
-    this.displayGeneration += 1
-    this.renderer?.hide()
-  }
-
-  private getRenderer(): Promise<SettingTabRenderer> {
-    if (this.renderer) return Promise.resolve(this.renderer)
-    if (!this.rendererInitPromise) {
-      this.rendererInitPromise = import('./SettingTabRenderer')
-        .then(({ createSettingTabRenderer }) => {
-          const renderer = createSettingTabRenderer({
-            app: this.app,
-            containerEl: this.containerEl,
-            plugin: this.plugin,
-          })
-          this.renderer = renderer
-          return renderer
-        })
-        .catch((error) => {
-          this.rendererInitPromise = null
-          throw error
-        })
-    }
-    return this.rendererInitPromise
   }
 
   private mountDeclarative(hostEl: HTMLElement): () => void {
@@ -138,10 +89,7 @@ export class SmartComposerSettingTab extends PluginSettingTab {
     }
   }
 
-  private renderLoadFailure(
-    error: unknown,
-    targetEl: HTMLElement = this.containerEl,
-  ): void {
+  private renderLoadFailure(error: unknown, targetEl: HTMLElement): void {
     targetEl.empty()
     const wrapper = targetEl.createDiv({
       cls: 'smtcmp-settings-load-error',

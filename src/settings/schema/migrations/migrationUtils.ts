@@ -98,3 +98,6 @@ export const getMigratedChatModels = (
 
   return [...defaultChatModels, ...customChatModels]
 }
+
+/** An entry of a saved list, before its shape is known. */
+export type SavedEntry = Record<string, unknown>

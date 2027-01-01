@@ -5808,7 +5808,7 @@ body:not(.theme-dark)
   min-width: 0;
   color: var(--ach-text);
   color-scheme: normal;
-  font: 13px/1.5 var(--font-interface, ui-sans-serif, system-ui, sans-serif);
+  font: 13px/1.5 var(--font-interface, system-ui, sans-serif);
   letter-spacing: 0;
 }
 .smtcmp-inline-host[data-skin='hallym-light'] {
@@ -5870,7 +5870,7 @@ body:not(.theme-dark)
   --ach-after-border: color-mix(in srgb, var(--ach-action) 30%, #333333);
   --ach-after-text: color-mix(in srgb, var(--ach-action) 55%, #ffffff);
   color-scheme: dark;
-  font-family: 'IBM Plex Sans', Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', Inter, system-ui, sans-serif;
 }
 .smtcmp-inline-host[data-accent='cmds-pink'] {
   --ach-preset-accent: #e985a2;
@@ -6554,13 +6554,13 @@ body:not(.theme-dark)
   color: var(--ach-muted);
   font-size: 10px;
 }
-.smtcmp-inline-host .before {
-  border-color: var(--ach-before-border) !important;
+.smtcmp-inline-host .before.before {
+  border-color: var(--ach-before-border);
   background: var(--ach-before);
   color: var(--ach-before-text);
 }
-.smtcmp-inline-host .after {
-  border-color: var(--ach-after-border) !important;
+.smtcmp-inline-host .after.after {
+  border-color: var(--ach-after-border);
   background: var(--ach-after);
   color: var(--ach-after-text);
 }
@@ -6709,4 +6709,14 @@ body:not(.theme-dark)
     background: CanvasText;
     box-shadow: none;
   }
+}
+
+/* Doubled class names outrank a theme's own modal width. */
+.modal.smtcmp-wide-modal.smtcmp-wide-modal {
+  width: 720px;
+}
+
+.smtcmp-typeahead-anchor {
+  display: block;
+  position: absolute;
 }

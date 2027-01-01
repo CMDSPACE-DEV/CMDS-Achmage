@@ -21,6 +21,9 @@ type PlanRerankResult = Omit<SelectEmbedding, 'embedding'> & {
   similarity: number
 }
 
+/** What the text splitter records about where a chunk came from. */
+type SplitterMetadata = { loc?: { lines?: { from?: number; to?: number } } }
+
 type ChunkCandidate = {
   index: number
   path: string
@@ -221,11 +224,9 @@ async function buildChunkCandidates(
 
         const documents = await textSplitter.createDocuments([sanitizedContent])
         return documents.map((document): ChunkCandidate => {
-          const metadata = document.metadata.loc?.lines
-          const startLine =
-            typeof metadata?.from === 'number' ? metadata.from : 1
-          const endLine =
-            typeof metadata?.to === 'number' ? metadata.to : startLine
+          const { loc } = document.metadata as SplitterMetadata
+          const startLine = loc?.lines?.from ?? 1
+          const endLine = loc?.lines?.to ?? startLine
           return {
             index: 0,
             path: file.path,

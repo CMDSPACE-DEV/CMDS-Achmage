@@ -1,13 +1,16 @@
 import { PROVIDER_TYPES_INFO } from '../../../constants'
 import { SettingMigration } from '../setting.types'
 
+import type { SavedEntry } from './migrationUtils'
+
 export const migrateFrom4To5: SettingMigration['migrate'] = (data) => {
   const newData = { ...data }
   newData.version = 5
 
   if ('chatModels' in newData && Array.isArray(newData.chatModels)) {
+    const chatModels = newData.chatModels as SavedEntry[]
     const existingModelsMap = new Map(
-      newData.chatModels.map((model) => [model.id, model]),
+      chatModels.map((model) => [model.id, model]),
     )
 
     const newModel = {
@@ -24,7 +27,7 @@ export const migrateFrom4To5: SettingMigration['migrate'] = (data) => {
     const existingModel = existingModelsMap.get(newModel.id)
     if (existingModel) {
       // Remove the existing model from the array
-      newData.chatModels = newData.chatModels.filter(
+      newData.chatModels = chatModels.filter(
         (model) => model.id !== newModel.id,
       )
     }

@@ -9,6 +9,18 @@ import migrations from './migrations.json'
 import { LegacyTemplateManager } from './modules/template/TemplateManager'
 import { VectorManager } from './modules/vector/VectorManager'
 
+/** The undocumented part of Drizzle that runs migrations in a browser. */
+type DrizzleInternals = {
+  dialect: {
+    migrate: (
+      migrations: unknown,
+      session: unknown,
+      config: { migrationsTable: string },
+    ) => Promise<void>
+  }
+  session: unknown
+}
+
 export class DatabaseManager {
   private app: App
   private dbPath: string
@@ -44,10 +56,8 @@ export class DatabaseManager {
     }
 
     // save, vacuum callback setup
-    const saveCallback = dbManager.save.bind(dbManager) as () => Promise<void>
-    const vacuumCallback = dbManager.vacuum.bind(
-      dbManager,
-    ) as () => Promise<void>
+    const saveCallback = () => dbManager.save()
+    const vacuumCallback = () => dbManager.vacuum()
 
     managers.vectorManager.setSaveCallback(saveCallback)
     managers.vectorManager.setVacuumCallback(vacuumCallback)
@@ -166,8 +176,8 @@ export class DatabaseManager {
       // Workaround for running Drizzle migrations in a browser environment
       // This method uses an undocumented API to perform migrations
       // See: https://github.com/drizzle-team/drizzle-orm/discussions/2532#discussioncomment-10780523
-      // @ts-expect-error -- undocumented Drizzle browser-migration API; see linked discussion above
-      await this.db.dialect.migrate(migrations, this.db.session, {
+      const { dialect, session } = this.db as unknown as DrizzleInternals
+      await dialect.migrate(migrations, session, {
         migrationsTable: 'drizzle_migrations',
       })
     } catch (error) {
