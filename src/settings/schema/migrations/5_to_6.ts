@@ -1,6 +1,8 @@
 import { PROVIDER_TYPES_INFO } from '../../../constants'
 import { SettingMigration } from '../setting.types'
 
+import type { SavedEntry } from './migrationUtils'
+
 /**
  * Migration from version 5 to version 6
  * - Remove deprecated 'streamingDisabled' property from OpenAI models
@@ -13,19 +15,19 @@ export const migrateFrom5To6: SettingMigration['migrate'] = (data) => {
 
   // Remove deprecated 'streamingDisabled' property from OpenAI models
   if ('chatModels' in newData && Array.isArray(newData.chatModels)) {
-    newData.chatModels = newData.chatModels.map((model) => {
+    newData.chatModels = (newData.chatModels as SavedEntry[]).map((model) => {
       if (model.providerType === 'openai') {
         if ('streamingDisabled' in model) {
           delete model.streamingDisabled
         }
       }
-      return model as unknown
+      return model
     })
   }
 
   // Add 'reasoning_effort' property for OpenAI reasoning models (o1, o1-mini, o3-mini)
   if ('chatModels' in newData && Array.isArray(newData.chatModels)) {
-    newData.chatModels = newData.chatModels.map((model) => {
+    newData.chatModels = (newData.chatModels as SavedEntry[]).map((model) => {
       if (
         model.providerType === 'openai' &&
         'model' in model &&
@@ -36,14 +38,15 @@ export const migrateFrom5To6: SettingMigration['migrate'] = (data) => {
           reasoning_effort: 'medium',
         }
       }
-      return model as unknown
+      return model
     })
   }
 
   // Add o3-mini as default model
   if ('chatModels' in newData && Array.isArray(newData.chatModels)) {
+    const chatModels = newData.chatModels as SavedEntry[]
     const existingModelsMap = new Map(
-      newData.chatModels.map((model) => [model.id, model]),
+      chatModels.map((model) => [model.id, model]),
     )
 
     const newModel = {
@@ -58,7 +61,7 @@ export const migrateFrom5To6: SettingMigration['migrate'] = (data) => {
     const existingModel = existingModelsMap.get(newModel.id)
     if (existingModel) {
       // Remove the existing model from the array
-      newData.chatModels = newData.chatModels.filter(
+      newData.chatModels = chatModels.filter(
         (model) => model.id !== newModel.id,
       )
     }

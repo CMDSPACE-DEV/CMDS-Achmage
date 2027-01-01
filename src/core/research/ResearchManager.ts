@@ -505,10 +505,10 @@ export class ResearchManager {
     for (const [key, entry] of this.cache) {
       if (entry.expiresAt <= now) this.cache.delete(key)
     }
-    while (this.cache.size > MAX_CACHE_ENTRIES) {
-      const first = this.cache.keys().next().value as string | undefined
-      if (!first) break
-      this.cache.delete(first)
+    // oldest first
+    for (const key of this.cache.keys()) {
+      if (this.cache.size <= MAX_CACHE_ENTRIES) break
+      this.cache.delete(key)
     }
   }
 }

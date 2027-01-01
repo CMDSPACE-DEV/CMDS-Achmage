@@ -45,13 +45,10 @@ function $convertMentionElement(
     ''
   const mentionable = JSON.parse(
     domNode.getAttribute(MENTION_NODE_MENTIONABLE_ATTRIBUTE) ?? '{}',
-  )
+  ) as SerializedMentionable
 
   if (textContent !== null) {
-    const node = $createMentionNode(
-      mentionName,
-      mentionable as SerializedMentionable,
-    )
+    const node = $createMentionNode(mentionName, mentionable)
     return {
       node,
     }

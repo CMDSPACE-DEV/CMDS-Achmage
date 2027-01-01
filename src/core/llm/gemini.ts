@@ -43,6 +43,15 @@ import {
   extractGeminiImage,
 } from './geminiImage'
 
+function isInvalidApiKeyError(error: unknown): boolean {
+  const message = (error as { message?: unknown } | null | undefined)?.message
+  return (
+    typeof message === 'string' &&
+    (message.includes('API_KEY_INVALID') ||
+      message.includes('API key not valid'))
+  )
+}
+
 /**
  * Note on OpenAI Compatibility API:
  * Gemini provides an OpenAI-compatible endpoint (https://ai.google.dev/gemini-api/docs/openai)
@@ -117,11 +126,7 @@ export class GeminiProvider extends BaseLLMProvider<
         messageId,
       )
     } catch (error) {
-      const isInvalidApiKey =
-        error.message?.includes('API_KEY_INVALID') ||
-        error.message?.includes('API key not valid')
-
-      if (isInvalidApiKey) {
+      if (isInvalidApiKeyError(error)) {
         throw new LLMAPIKeyInvalidException(
           `Provider ${this.provider.id} API key is invalid. Please update it in settings menu.`,
           error as Error,
@@ -177,11 +182,7 @@ export class GeminiProvider extends BaseLLMProvider<
       const messageId = crypto.randomUUID() // Gemini does not return a message id
       return this.streamResponseGenerator(stream, request.model, messageId)
     } catch (error) {
-      const isInvalidApiKey =
-        error.message?.includes('API_KEY_INVALID') ||
-        error.message?.includes('API key not valid')
-
-      if (isInvalidApiKey) {
+      if (isInvalidApiKeyError(error)) {
         throw new LLMAPIKeyInvalidException(
           `Gemini API key is invalid. Please update it in settings menu.`,
           error as Error,
@@ -282,7 +283,10 @@ export class GeminiProvider extends BaseLLMProvider<
           message.tool_calls.forEach((toolCall, index) => {
             let args: Record<string, unknown>
             try {
-              args = JSON.parse(toolCall.arguments ?? '{}')
+              args = JSON.parse(toolCall.arguments ?? '{}') as Record<
+                string,
+                unknown
+              >
             } catch {
               args = {}
             }

@@ -39,7 +39,7 @@ export class EmbeddingDbManageModal extends ReactModal<EmbeddingDbManagerModalCo
         title: 'Manage Embedding Database',
       },
     })
-    this.modalEl.setCssStyles({ width: '720px' })
+    this.modalEl.addClass('smtcmp-wide-modal')
   }
 }
 

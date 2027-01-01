@@ -163,13 +163,16 @@ export class VectorManager {
             ])
             return fileDocuments.map(
               (chunk): Omit<InsertEmbedding, 'model' | 'dimension'> => {
+                const { loc } = chunk.metadata as {
+                  loc: { lines: { from: number; to: number } }
+                }
                 return {
                   path: file.path,
                   mtime: file.stat.mtime,
                   content: chunk.pageContent,
                   metadata: {
-                    startLine: chunk.metadata.loc.lines.from as number,
-                    endLine: chunk.metadata.loc.lines.to as number,
+                    startLine: loc.lines.from,
+                    endLine: loc.lines.to,
                   },
                 }
               },
@@ -266,10 +269,10 @@ export class VectorManager {
                   startingDelay: 2000,
                   timeMultiple: 2,
                   maxDelay: 60000,
-                  retry: (error) => {
+                  retry: (error: unknown) => {
                     if (
                       error instanceof LLMRateLimitExceededException ||
-                      error.status === 429
+                      (error as { status?: unknown } | null)?.status === 429
                     ) {
                       updateProgress?.({
                         completedChunks,

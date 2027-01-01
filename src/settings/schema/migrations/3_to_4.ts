@@ -1,17 +1,20 @@
 import { PROVIDER_TYPES_INFO } from '../../../constants'
 import { SettingMigration } from '../setting.types'
 
+import type { SavedEntry } from './migrationUtils'
+
 export const migrateFrom3To4: SettingMigration['migrate'] = (data) => {
   const newData = { ...data }
   newData.version = 4
 
   // Handle chat models migration
   if ('chatModels' in newData && Array.isArray(newData.chatModels)) {
+    const chatModels = newData.chatModels as SavedEntry[]
     const existingModelsMap = new Map(
-      newData.chatModels.map((model) => [model.id, model]),
+      chatModels.map((model) => [model.id, model]),
     )
 
-    let newModel = {
+    let newModel: SavedEntry = {
       providerType: 'anthropic',
       providerId: PROVIDER_TYPES_INFO.anthropic.defaultProviderId,
       id: 'claude-3.7-sonnet',
@@ -24,7 +27,7 @@ export const migrateFrom3To4: SettingMigration['migrate'] = (data) => {
       // keep the existing model settings
       newModel = Object.assign(existingModel, newModel)
       // Remove the existing model from the array
-      newData.chatModels = newData.chatModels.filter(
+      newData.chatModels = chatModels.filter(
         (model) => model.id !== newModel.id,
       )
     }
