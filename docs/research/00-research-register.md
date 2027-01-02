@@ -85,6 +85,7 @@ premature synthesis.
 | --- | --- | --- | --- | --- |
 | R-057 | Inline static stylesheet loading and 1.3.1 review gate regression | **Partially verified; automated and live checks tracked in report** | **Mandatory for inline stylesheet loading** | [R-057 report](R-057-inline-style-review.md) |
 | R-064 | Inline edit input floated by Obsidian's global `.prompt` rule after the 1.3.2 light-DOM move (issue #112); class renamed to `edit-instruction` with a guard test | **Partially verified; cause and fix verified in a live vault, default-theme and popout checks pending** | **Mandatory for inline edit class names and light-DOM styling**; read with R-057 | [R-064 report](R-064-inline-prompt-class-collision.md) |
+| R-075 | MCP SDK 1.32.3, cross-spawn 7.1.2 and fast-uri 3.1.9 for advisories that reach `main.js`; redirects to another host are no longer followed; zod, parse5 and minimatch deferred | **Partially verified; live HTTP and local stdio checked, Windows and installed Obsidian pending** | **Mandatory for changes to the MCP transport or its dependencies**; read with R-056 | [R-075 report](R-075-mcp-sdk-and-spawn-advisories.md) |
 
 Do not create the final large-scale roadmap until the user explicitly asks for
 the synthesis. At that point:
