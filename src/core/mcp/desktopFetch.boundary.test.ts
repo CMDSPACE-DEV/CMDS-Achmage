@@ -1,8 +1,9 @@
 import { type Server, createServer } from 'http'
 import type { AddressInfo, Socket } from 'net'
+import { PassThrough } from 'stream'
 import { brotliCompressSync, deflateRawSync, deflateSync, gzipSync } from 'zlib'
 
-import { createDesktopMcpFetch } from './desktopFetch'
+import { createDesktopMcpFetch, toWebResponse } from './desktopFetch'
 
 describe('Node HTTP MCP boundary', () => {
   let server: Server
@@ -114,6 +115,17 @@ describe('Node HTTP MCP boundary', () => {
   })
   it('returns null bodies for 204', async () => {
     expect((await fetch(`${origin}/empty`)).body).toBeNull()
+  })
+  it('ignores a chunk that arrives after the reader cancelled', async () => {
+    const body = new PassThrough()
+    const response = toWebResponse({
+      body,
+      headers: new Headers(),
+      status: 200,
+      statusText: 'OK',
+    })
+    await response.body?.cancel()
+    expect(() => body.emit('data', Buffer.from('late'))).not.toThrow()
   })
   it('delivers the first SSE chunk before connection close and cancels the stream', async () => {
     const response = await fetch(`${origin}/stream`)

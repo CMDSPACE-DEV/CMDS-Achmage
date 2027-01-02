@@ -122,6 +122,8 @@ function toWebReadableStream(stream: Readable): ReadableStream<Uint8Array> {
         stream.off('error', onError)
       }
       const onData = (chunk: Buffer | Uint8Array | string) => {
+        // A chunk can still arrive after the reader cancelled, as on disconnect.
+        if (ended) return
         const bytes =
           typeof chunk === 'string'
             ? new TextEncoder().encode(chunk)
